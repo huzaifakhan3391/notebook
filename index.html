@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Notebook</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14213d">
+<style>
+:root{--bg:#eceff3;--cd:#fff;--tx:#14213d;--mu:#5b6578;--bd:#cfd6e0;--hl:#ffd84d;--on:#14213d;--bt:#14213d;--bx:#fff;--wr:#fff3c4}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--cd:#182030;--tx:#e6eaf2;--mu:#98a3b8;--bd:#2a3550;--bt:#ffd84d;--bx:#14213d;--wr:#3a3213}}
+*{box-sizing:border-box}html,body{margin:0}body{font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Sans SC",sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:14px}h1{font-size:22px;margin:4px 0 12px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);margin:4px 0 10px}
+textarea{min-height:110px}label{font-size:14px;color:var(--mu)}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--bt);color:var(--bx);cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.r{background:transparent;color:#c0392b;border:1px solid #c0392b}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;margin:0}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 10px}.c b{display:block}
+.m{font-size:13px;color:var(--mu)}.tag{display:inline-block;font-size:12px;border:1px solid var(--bd);border-radius:20px;padding:0 8px;margin:2px 4px 0 0}
+.wr{background:var(--wr);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px}
+.ans{white-space:pre-wrap;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--hl) 35%,transparent) 0)}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--mu);border-radius:6px;padding:10px 4px;font-size:14px}nav button.on{color:var(--tx);font-weight:700;box-shadow:inset 0 -4px 0 var(--hl)}
+.fab{position:fixed;inset-inline-end:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;font-size:28px;padding:0}
+.ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:20px;margin:3px 0}.dn{text-decoration:line-through;color:var(--mu)}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+const L={en:{ask:"Ask",notes:"Notes",acts:"Actions",set:"Settings",askph:"Ask or search your notes",go:"Go",new:"New note",title:"Title",person:"Person / topic",tags:"Tags (comma separated)",text:"Note",sum:"Summary",actl:"Action items (one per line)",save:"Save",del:"Delete",cancel:"Cancel",ais:"AI summary + actions",none:"No matching notes.",empty:"No notes yet. Tap + to add your first one.",noact:"No action items.",mode_ai:"Answered by Gemini from your notes",mode_loc:"Local keyword search",r_limit:"Gemini limit reached. Switched to local keyword search; AI retries in 5 minutes.",r_offline:"No connection to Gemini. Showing local keyword search.",r_err:"Gemini returned an error. Showing local keyword search.",aifail:"AI unavailable right now. Write the summary yourself or try later.",lang:"Language",key:"Gemini API key (from aistudio.google.com)",model:"Gemini model",aion:"Use Gemini when available",dl:"Dictation language",al:"Search aliases, one group per line (budget=ميزانية=预算)",exp:"Back up notes",imp:"Restore backup",nodict:"Dictation is not supported in this browser.",busy:"Thinking…",src:"Sources",keyhelp:"Stored only on this phone. Without a key, the app uses local search.",ok:"Done.",conf:"Delete this note?"},
+ar:{ask:"اسأل",notes:"الملاحظات",acts:"المهام",set:"الإعدادات",askph:"اسأل أو ابحث في ملاحظاتك",go:"ابحث",new:"ملاحظة جديدة",title:"العنوان",person:"الشخص / الموضوع",tags:"الوسوم (مفصولة بفواصل)",text:"الملاحظة",sum:"الملخص",actl:"المهام (مهمة في كل سطر)",save:"حفظ",del:"حذف",cancel:"إلغاء",ais:"ملخص ومهام بالذكاء الاصطناعي",none:"لا توجد ملاحظات مطابقة.",empty:"لا توجد ملاحظات بعد. اضغط + لإضافة أول ملاحظة.",noact:"لا توجد مهام.",mode_ai:"إجابة Gemini من ملاحظاتك",mode_loc:"بحث محلي بالكلمات المفتاحية",r_limit:"تم بلوغ حد Gemini. تم التحويل إلى البحث المحلي؛ ستتم المحاولة بعد 5 دقائق.",r_offline:"لا يوجد اتصال بـ Gemini. يتم عرض البحث المحلي.",r_err:"أرجع Gemini خطأ. يتم عرض البحث المحلي.",aifail:"الذكاء الاصطناعي غير متاح الآن. اكتب الملخص بنفسك أو حاول لاحقاً.",lang:"اللغة",key:"مفتاح Gemini API (من aistudio.google.com)",model:"نموذج Gemini",aion:"استخدم Gemini عند توفره",dl:"لغة الإملاء",al:"مرادفات البحث، مجموعة في كل سطر (budget=ميزانية=预算)",exp:"نسخ احتياطي",imp:"استعادة نسخة",nodict:"الإملاء غير مدعوم في هذا المتصفح.",busy:"جارٍ التفكير…",src:"المصادر",keyhelp:"يُحفظ على هذا الهاتف فقط. بدون مفتاح يستخدم التطبيق البحث المحلي.",ok:"تم.",conf:"حذف هذه الملاحظة؟"},
+zh:{ask:"提问",notes:"笔记",acts:"待办",set:"设置",askph:"提问或搜索你的笔记",go:"搜索",new:"新建笔记",title:"标题",person:"人物 / 主题",tags:"标签(逗号分隔)",text:"内容",sum:"摘要",actl:"待办事项(每行一条)",save:"保存",del:"删除",cancel:"取消",ais:"AI 摘要和待办",none:"没有匹配的笔记。",empty:"还没有笔记。点击 + 添加第一条。",noact:"没有待办事项。",mode_ai:"Gemini 根据你的笔记回答",mode_loc:"本地关键词搜索",r_limit:"已达到 Gemini 额度。已切换为本地关键词搜索,5 分钟后再试 AI。",r_offline:"无法连接 Gemini。显示本地关键词搜索。",r_err:"Gemini 返回错误。显示本地关键词搜索。",aifail:"AI 暂时不可用。请手动填写摘要或稍后再试。",lang:"语言",key:"Gemini API 密钥(来自 aistudio.google.com)",model:"Gemini 模型",aion:"可用时使用 Gemini",dl:"听写语言",al:"搜索别名,每行一组(budget=ميزانية=预算)",exp:"备份笔记",imp:"恢复备份",nodict:"此浏览器不支持听写。",busy:"思考中…",src:"来源",keyhelp:"仅保存在本机。没有密钥时使用本地搜索。",ok:"完成。",conf:"删除这条笔记?"}};
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let S=Object.assign({lang:'en',key:'',model:'gemini-2.5-flash',ai:true,dict:'en-US',alias:''},ld('nb_s',{})),N=ld('nb_n',[]),tab='ask',ed=null,AR=null,blocked=0,Q='',F='';
+const sv=()=>{try{localStorage.setItem('nb_s',JSON.stringify(S));localStorage.setItem('nb_n',JSON.stringify(N))}catch(e){}};
+const t=k=>(L[S.lang]||L.en)[k]||L.en[k]||k;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt=ts=>new Date(ts).toLocaleDateString(S.lang==='zh'?'zh-CN':S.lang==='ar'?'ar-AE':'en-GB');
+// ---- local search (Arabic normalisation, Chinese substring match, aliases)
+function norm(s){return String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/(^|[\s,.;:!?،؛؟])ال(?=\S)/g,'$1')}
+function terms(q){const G=S.alias.split('\n').map(l=>l.split('=').map(x=>norm(x).trim()).filter(Boolean)).filter(g=>g.length>1);
+return norm(q).split(/[\s,،;؛]+/).filter(Boolean).map(x=>G.find(g=>g.includes(x))||[x])}
+const hay=n=>norm([n.title,n.person,(n.tags||[]).join(' '),n.text,n.sum,(n.acts||[]).map(a=>a.t).join(' ')].join(' \n '));
+function search(q){const T=terms(q);if(!T.length)return[];
+return N.map(n=>{const h=hay(n);return{n,s:T.filter(g=>g.some(x=>h.includes(x))).length}}).filter(r=>r.s).sort((a,b)=>b.s-a.s||b.n.ts-a.n.ts).map(r=>r.n)}
+// ---- Gemini with automatic fallback
+async function gem(p){
+if(!S.ai||!S.key)throw'nokey';if(Date.now()<blocked)throw'limit';if(!navigator.onLine)throw'offline';
+let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:p}]}]})})}catch(e){throw'offline'}
+if(r.status===429||r.status===503){blocked=Date.now()+3e5;throw'limit'}
+if(!r.ok)throw'err';const j=await r.json();const x=((j.candidates||[{}])[0].content||{parts:[]}).parts.map(p=>p.text||'').join('');if(!x)throw'err';return x}
+async function ask(q){q=q.trim();if(!q)return;Q=q;const hits=search(q);AR={q,hits,ans:'',why:'',busy:!!hits.length&&S.ai&&!!S.key};render();
+if(AR.busy){try{const ctx=hits.slice(0,6).map((n,i)=>`[${i+1}] ${n.title} | ${n.person} | ${dt(n.ts)}\n${n.text}\n${n.sum||''}`).join('\n\n');
+AR.ans=await gem(`Answer the question using ONLY the notes below. Reply in the same language as the question. Cite note numbers like [1]. If the notes do not contain the answer, say so.\n\nNOTES:\n${ctx}\n\nQUESTION: ${q}`)}catch(e){AR.why=e}AR.busy=false;render()}}
+async function aiSum(){const f=rd();if(!f.text.trim())return;$('#aib').disabled=true;
+try{const x=await gem(`Summarize this note in 2-3 sentences, in the same language as the note. Then write a line "ACTIONS:" followed by one action item per line starting with "- " (write "- none" if there are none).\n\n${f.text}`);
+const [a,b]=x.split(/ACTIONS:/i);$('#f_sum').value=a.trim();const ac=(b||'').split('\n').map(l=>l.replace(/^[-*•\s]+/,'').trim()).filter(l=>l&&l.toLowerCase()!=='none');
+if(ac.length)$('#f_acts').value=($('#f_acts').value?$('#f_acts').value+'\n':'')+ac.join('\n')}catch(e){alert(t('aifail'))}$('#aib').disabled=false}
+// ---- dictation
+function dict(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert(t('nodict'));const r=new R();r.lang=S.dict;
+r.onresult=e=>{const el=$('#'+id);el.value+=(el.value?' ':'')+e.results[0][0].transcript};r.start()}
+// ---- views
+const card=n=>`<div class="c" data-id="${n.id}" style="cursor:pointer"><b>${esc(n.title||n.text.slice(0,40))}</b><span class="m">${esc(n.person)} ${esc(dt(n.ts))}</span><div>${esc((n.sum||n.text).slice(0,150))}</div>${(n.tags||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;
+function vAsk(){let h=`<h1>${t('ask')}</h1><div class="row"><input id="q" value="${esc(Q)}" placeholder="${t('askph')}"><button class="g" onclick="dict('q')">🎤</button><button id="go">${t('go')}</button></div>`;
+if(AR){const w={limit:'r_limit',offline:'r_offline',err:'r_err'}[AR.why];
+if(AR.busy)h+=`<p class="m">${t('busy')}</p>`;
+else{if(w)h+=`<div class="wr">${t(w)}</div>`;
+if(AR.ans)h+=`<p class="m">${t('mode_ai')}</p><div class="c ans">${esc(AR.ans)}</div>`;else h+=`<p class="m">${t('mode_loc')}</p>`;
+h+=AR.hits.length?(AR.ans?`<p class="m">${t('src')}</p>`:'')+AR.hits.slice(0,AR.ans?6:30).map((n,i)=>(AR.ans?`<span class="m">[${i+1}]</span>`:'')+card(n)).join(''):`<p>${t('none')}</p>`}}
+return h}
+function vNotes(){const l=F?search(F):[...N].sort((a,b)=>b.ts-a.ts);
+return`<h1>${t('notes')}</h1><input id="nf" value="${esc(F)}" placeholder="${t('askph')}">`+(l.length?l.map(card).join(''):`<p>${N.length?t('none'):t('empty')}</p>`)}
+function vActs(){const a=[];N.forEach(n=>(n.acts||[]).forEach((x,i)=>a.push({n,x,i})));a.sort((p,q)=>p.x.d-q.x.d||q.n.ts-p.n.ts);
+return`<h1>${t('acts')}</h1>`+(a.length?a.map(r=>`<div class="c ck"><input type="checkbox" ${r.x.d?'checked':''} data-n="${r.n.id}" data-i="${r.i}"><div class="${r.x.d?'dn':''}">${esc(r.x.t)}<div class="m">${esc(r.n.title)}</div></div></div>`).join(''):`<p>${t('noact')}</p>`)}
+function vSet(){const o=(v,l)=>`<option value="${v}" ${S.lang===v?'selected':''}>${l}</option>`,d=(v,l)=>`<option value="${v}" ${S.dict===v?'selected':''}>${l}</option>`;
+return`<h1>${t('set')}</h1><label>${t('lang')}</label><select id="s_lang">${o('en','English')}${o('ar','العربية')}${o('zh','中文')}</select>
+<label>${t('dl')}</label><select id="s_dict">${d('en-US','English')}${d('ar-AE','العربية')}${d('zh-CN','中文')}</select>
+<label>${t('key')}</label><input id="s_key" type="password" value="${esc(S.key)}" autocomplete="off"><div class="m">${t('keyhelp')}</div>
+<label>${t('model')}</label><input id="s_model" value="${esc(S.model)}"><label class="row"><input id="s_ai" type="checkbox" style="width:20px;flex:none" ${S.ai?'checked':''}> ${t('aion')}</label>
+<label>${t('al')}</label><textarea id="s_al">${esc(S.alias)}</textarea>
+<div class="row"><button id="ex">${t('exp')}</button><button class="g" onclick="$('#im').click()">${t('imp')}</button><input id="im" type="file" accept=".json" hidden></div>`}
+function vEd(){const n=ed;return`<h1>${t('new')}</h1><label>${t('title')}</label><input id="f_title" value="${esc(n.title)}"><label>${t('person')}</label><input id="f_person" value="${esc(n.person)}">
+<label>${t('tags')}</label><input id="f_tags" value="${esc((n.tags||[]).join(', '))}"><label>${t('text')} <a href="#" onclick="dict('f_text');return false">🎤</a></label><textarea id="f_text">${esc(n.text)}</textarea>
+${S.ai&&S.key?`<button class="g" id="aib" onclick="aiSum()">✨ ${t('ais')}</button>`:''}
+<label>${t('sum')}</label><textarea id="f_sum" style="min-height:70px">${esc(n.sum)}</textarea><label>${t('actl')}</label><textarea id="f_acts" style="min-height:70px">${esc((n.acts||[]).map(a=>a.t).join('\n'))}</textarea>
+<div class="row"><button id="sv">${t('save')}</button><button class="g" id="cx">${t('cancel')}</button>${N.some(x=>x.id===n.id)?`<button class="r" id="dl">${t('del')}</button>`:''}</div>`}
+const rd=()=>({title:$('#f_title').value.trim(),person:$('#f_person').value.trim(),tags:$('#f_tags').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),text:$('#f_text').value,sum:$('#f_sum').value.trim(),acts:$('#f_acts').value.split('\n').map(x=>x.trim()).filter(Boolean)});
+function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+const T=[['ask','ask'],['notes','notes'],['acts','acts'],['set','set']];
+$('#nav').innerHTML=T.map(([k,l])=>`<button class="${tab===k&&!ed?'on':''}" data-t="${k}">${t(l)}</button>`).join('');
+$('#app').innerHTML=ed?vEd():{ask:vAsk,notes:vNotes,acts:vActs,set:vSet}[tab]()+(tab==='ask'||tab==='notes'?`<button class="fab" id="add">+</button>`:'');bind()}
+function bind(){const g=s=>$(s);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ed=null;render()});
+document.querySelectorAll('.c[data-id]').forEach(c=>c.onclick=()=>{ed=JSON.parse(JSON.stringify(N.find(n=>n.id==c.dataset.id)));render()});
+if(g('#add'))g('#add').onclick=()=>{ed={id:Date.now(),ts:Date.now(),title:'',person:'',tags:[],text:'',sum:'',acts:[]};render()};
+if(g('#go')){g('#go').onclick=()=>ask(g('#q').value);g('#q').onkeydown=e=>{if(e.key==='Enter')ask(e.target.value)}}
+if(g('#nf'))g('#nf').oninput=e=>{F=e.target.value;const p=e.target.selectionStart;render();const i=g('#nf');i.focus();i.setSelectionRange(p,p)};
+document.querySelectorAll('.ck input').forEach(c=>c.onchange=()=>{const n=N.find(x=>x.id==c.dataset.n);n.acts[c.dataset.i].d=c.checked?1:0;sv();render()});
+if(g('#sv'))g('#sv').onclick=()=>{const f=rd(),old=N.find(n=>n.id===ed.id),keep=old?old.acts:[];
+const n=Object.assign(ed,f,{acts:f.acts.map(t=>({t,d:(keep.find(a=>a.t===t)||{}).d||0}))});if(!f.text.trim()&&!f.title)return;
+N=N.filter(x=>x.id!==n.id);N.push(n);sv();ed=null;render()};
+if(g('#cx'))g('#cx').onclick=()=>{ed=null;render()};
+if(g('#dl'))g('#dl').onclick=()=>{if(confirm(t('conf'))){N=N.filter(x=>x.id!==ed.id);sv();ed=null;render()}};
+if(g('#s_lang')){const u=()=>{S.lang=g('#s_lang').value;S.dict=g('#s_dict').value;S.key=g('#s_key').value.trim();S.model=g('#s_model').value.trim()||'gemini-2.5-flash';S.ai=g('#s_ai').checked;S.alias=g('#s_al').value;sv()};
+['#s_dict','#s_key','#s_model','#s_ai','#s_al'].forEach(s=>g(s).onchange=u);g('#s_lang').onchange=()=>{u();render()};
+g('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({notes:N,alias:S.alias})],{type:'application/json'}));a.download='notebook-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+g('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{try{const j=JSON.parse(x);(j.notes||[]).forEach(n=>{if(!N.some(m=>m.id===n.id))N.push(n)});if(j.alias&&!S.alias)S.alias=j.alias;sv();alert(t('ok'));render()}catch(er){alert('Invalid file')}})}}}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
